@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diccionario de Comandos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 140, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 140, 0, 0.03) 0%, transparent 50%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #2d2d2d;
+            border-radius: 12px;
+            box-shadow: 
+                0 10px 40px rgba(0,0,0,0.5),
+                0 0 60px rgba(255, 140, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #262626 100%);
+            border-bottom: 3px solid #ff8c00;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #ff8c00;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.8;
+            color: #aaa;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 500px;
+        }
+
+        .search-section {
+            padding: 25px;
+            border-right: 1px solid #404040;
+            background: #262626;
+        }
+
+        .results-section {
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 600px;
+            background: #2d2d2d;
+        }
+
+        /* Scrollbar personalizado */
+        .results-section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .results-section::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .results-section::-webkit-scrollbar-thumb {
+            background: #ff8c00;
+            border-radius: 10px;
+        }
+
+        .results-section::-webkit-scrollbar-thumb:hover {
+            background: #ffaa00;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .search-section {
+                border-right: none;
+                border-bottom: 1px solid #404040;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ff8c00;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #404040;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        input[type="text"]::placeholder {
+            color: #666;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #ff8c00;
+            background: #1a1a1a;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 140, 0, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #ff8c00;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-primary:hover {
+            background: #ffaa00;
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 20px rgba(255, 140, 0, 0.5),
+                0 0 20px rgba(255, 140, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: #404040;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #505050;
+        }
+
+        .btn-danger {
+            background: #d32f2f;
+            color: white;
+            font-size: 12px;
+            padding: 6px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+            transform: scale(1.08);
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.6);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #404040;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #ff8c00;
+            border-bottom-color: #ff8c00;
+        }
+
+        .command-item {
+            background: #1a1a1a;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .command-item:hover {
+            transform: scale(1.02);
+            box-shadow: 
+                0 8px 16px rgba(255, 140, 0, 0.25),
+                inset 0 0 20px rgba(255, 140, 0, 0.05);
+            border-color: #ff8c00;
+            background: #1a1a1a;
+        }
+
+        .command-item.copied {
+            animation: copyFlash 0.6s ease;
+        }
+
+        @keyframes copyFlash {
+            0% { box-shadow: 0 8px 16px rgba(255, 140, 0, 0.25), inset 0 0 20px rgba(76, 175, 80, 0.3); }
+            100% { box-shadow: 0 8px 16px rgba(255, 140, 0, 0.25), inset 0 0 20px rgba(255, 140, 0, 0.05); }
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4caf50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .command-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .command-name {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: #ff8c00;
+            font-size: 16px;
+            word-break: break-all;
+            line-height: 1.3;
+        }
+
+        .command-lang {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            white-space: nowrap;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .lang-js { background: #3e3a1a; color: #ffbb33; }
+        .lang-ruby { background: #3a1a1a; color: #ff6b6b; }
+        .lang-html { background: #3a2a1a; color: #ff8c42; }
+        .lang-css { background: #1a2a3a; color: #66b3ff; }
+
+        .command-desc {
+            color: #ccc;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .command-example {
+            background: #0f0f0f;
+            border-left: 3px solid #ff8c00;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #66b3ff;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-top: 10px;
+        }
+
+        .command-footer {
+            display: flex;
+            gap: 8px;
+        }
+
+        .delete-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #666;
+            padding: 30px 20px;
+        }
+
+        .stats {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 20px;
+            border: 1px solid #404040;
+        }
+
+        .stats strong {
+            color: #ff8c00;
+        }
+
+        .add-section {
+            background: #262626;
+            padding: 20px;
+            border-top: 1px solid #404040;
+        }
+
+        .add-section h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #ff8c00;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Diccionario de Comandos</h1>
+            <p>JavaScript • Ruby • HTML • CSS</p>
+        </header>
+
+        <div class="main-content">
+            <div class="search-section">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="search">Buscar</button>
+                    <button class="tab-btn" data-tab="add">Agregar</button>
+                </div>
+
+                <!-- Tab Buscar -->
+                <div id="search-tab" class="tab-content">
+                    <div class="form-group">
+                        <label>Buscar comando</label>
+                        <input type="text" id="commandSearch" placeholder="ej: addEventListener, each, border...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Filtrar por lenguaje</label>
+                        <select id="languageFilter">
+                            <option value="">Todos los lenguajes</option>
+                            <option value="js">JavaScript</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                        </select>
+                    </div>
+
+                    <div class="stats">
+                        <strong id="resultCount">0</strong> comandos encontrados
+                    </div>
+                </div>
+
+                <!-- Tab Agregar -->
+                <div id="add-tab" class="tab-content" style="display: none;">
+                    <div class="form-group">
+                        <label>Comando</label>
+                        <input type="text" id="newCommand" placeholder="ej: display: flex">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <input type="text" id="newDesc" placeholder="¿Qué hace este comando?">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ejemplo</label>
+                        <input type="text" id="newExample" placeholder="ej: .box { display: flex; }">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lenguaje</label>
+                        <select id="newLang">
+                            <option value="js">JavaScript</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-primary" onclick="addCommand()" style="width: 100%; margin-top: 10px;">Guardar Comando</button>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div id="resultsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de comandos
+        const baseCommands = [
+            // JavaScript
+            { cmd: 'addEventListener', desc: 'Agrega un listener de eventos a un elemento', lang: 'js', example: 'button.addEventListener("click", () => { console.log("Clickeado!"); });' },
+            { cmd: 'querySelector', desc: 'Selecciona el primer elemento que coincida con un selector', lang: 'js', example: 'const element = document.querySelector(".container");' },
+            { cmd: 'querySelectorAll', desc: 'Selecciona todos los elementos que coincidan con un selector', lang: 'js', example: 'const elements = document.querySelectorAll("p");' },
+            { cmd: 'getElementById', desc: 'Selecciona un elemento por su ID', lang: 'js', example: 'const header = document.getElementById("header");' },
+            { cmd: 'classList.add', desc: 'Agrega una clase CSS a un elemento', lang: 'js', example: 'element.classList.add("active", "highlight");' },
+            { cmd: 'classList.remove', desc: 'Remueve una clase CSS de un elemento', lang: 'js', example: 'element.classList.remove("hidden");' },
+            { cmd: 'classList.toggle', desc: 'Alterna una clase CSS (la agrega o quita)', lang: 'js', example: 'element.classList.toggle("dark-mode");' },
+            { cmd: 'innerText', desc: 'Obtiene o establece el contenido de texto de un elemento', lang: 'js', example: 'element.innerText = "Nuevo texto";' },
+            { cmd: 'innerHTML', desc: 'Obtiene o establece el contenido HTML de un elemento', lang: 'js', example: 'element.innerHTML = "<p>Párrafo nuevo</p>";' },
+            { cmd: 'map()', desc: 'Crea un nuevo array transformando cada elemento', lang: 'js', example: 'const numbers = [1, 2, 3].map(n => n * 2); // [2, 4, 6]' },
+            { cmd: 'filter()', desc: 'Crea un nuevo array con elementos que cumplen una condición', lang: 'js', example: 'const pares = [1, 2, 3, 4].filter(n => n % 2 === 0); // [2, 4]' },
+            { cmd: 'forEach()', desc: 'Ejecuta una función para cada elemento del array', lang: 'js', example: '[1, 2, 3].forEach(n => console.log(n * 2));' },
+            { cmd: 'find()', desc: 'Devuelve el primer elemento que cumple una condición', lang: 'js', example: 'const user = users.find(u => u.id === 5);' },
+            { cmd: 'includes()', desc: 'Verifica si un array contiene un elemento', lang: 'js', example: '[1, 2, 3].includes(2); // true' },
+            { cmd: 'push()', desc: 'Agrega uno o más elementos al final de un array', lang: 'js', example: 'const arr = [1, 2]; arr.push(3, 4); // [1, 2, 3, 4]' },
+            { cmd: 'pop()', desc: 'Remueve y devuelve el último elemento de un array', lang: 'js', example: 'const arr = [1, 2, 3]; arr.pop(); // 3' },
+            { cmd: 'slice()', desc: 'Extrae una parte de un array sin modificar el original', lang: 'js', example: '[1, 2, 3, 4].slice(1, 3); // [2, 3]' },
+            { cmd: 'splice()', desc: 'Modifica un array quitando o reemplazando elementos', lang: 'js', example: '[1, 2, 3, 4].splice(1, 2, "a", "b"); // [1, "a", "b", 4]' },
+            { cmd: 'setTimeout', desc: 'Ejecuta una función después de un tiempo (en ms)', lang: 'js', example: 'setTimeout(() => console.log("Listo!"), 2000);' },
+            { cmd: 'setInterval', desc: 'Ejecuta una función repetidamente cada cierto tiempo (en ms)', lang: 'js', example: 'setInterval(() => console.log("Cada 1s"), 1000);' },
+            { cmd: 'fetch()', desc: 'Realiza una solicitud HTTP (GET, POST, etc.)', lang: 'js', example: 'fetch("/api/data").then(r => r.json()).then(d => console.log(d));' },
+            { cmd: 'JSON.stringify', desc: 'Convierte un objeto JavaScript en una cadena JSON', lang: 'js', example: 'JSON.stringify({ name: "Juan", age: 25 });' },
+            { cmd: 'JSON.parse', desc: 'Convierte una cadena JSON en un objeto JavaScript', lang: 'js', example: 'JSON.parse(\'{"name":"Juan"}\');' },
+            { cmd: 'Object.keys()', desc: 'Devuelve un array con las claves de un objeto', lang: 'js', example: 'Object.keys({a: 1, b: 2}); // ["a", "b"]' },
+            { cmd: 'Object.values()', desc: 'Devuelve un array con los valores de un objeto', lang: 'js', example: 'Object.values({a: 1, b: 2}); // [1, 2]' },
+            { cmd: 'reduce()', desc: 'Reduce un array a un único valor acumulado', lang: 'js', example: '[1, 2, 3].reduce((sum, n) => sum + n, 0); // 6' },
+            { cmd: 'sort()', desc: 'Ordena los elementos de un array', lang: 'js', example: '[3, 1, 2].sort(); // [1, 2, 3]' },
+            { cmd: 'reverse()', desc: 'Invierte el orden de los elementos en un array', lang: 'js', example: '[1, 2, 3].reverse(); // [3, 2, 1]' },
+            { cmd: 'Array.isArray()', desc: 'Verifica si un valor es un array', lang: 'js', example: 'Array.isArray([1, 2]); // true' },
+            { cmd: 'trim()', desc: 'Remueve espacios en blanco del inicio y fin de un string', lang: 'js', example: '"  hola  ".trim(); // "hola"' },
+            { cmd: 'substring()', desc: 'Extrae una parte de un string', lang: 'js', example: '"hola mundo".substring(0, 4); // "hola"' },
+            { cmd: 'indexOf()', desc: 'Devuelve la posición de un elemento en un string o array', lang: 'js', example: '"hola".indexOf("o"); // 1' },
+            { cmd: 'toUpperCase()', desc: 'Convierte un string a mayúsculas', lang: 'js', example: '"hola".toUpperCase(); // "HOLA"' },
+            { cmd: 'toLowerCase()', desc: 'Convierte un string a minúsculas', lang: 'js', example: '"HOLA".toLowerCase(); // "hola"' },
+
+            // Ruby - adicionales
+            { cmd: 'gsub', desc: 'Reemplaza todas las ocurrencias de un patrón', lang: 'ruby', example: '"hola hola".gsub("hola", "hi") # "hi hi"' },
+            { cmd: 'strip', desc: 'Remueve espacios en blanco del inicio y fin', lang: 'ruby', example: '"  hola  ".strip # "hola"' },
+            { cmd: 'chars', desc: 'Convierte un string en un array de caracteres', lang: 'ruby', example: '"hola".chars # ["h","o","l","a"]' },
+            { cmd: 'chomp', desc: 'Remueve el salto de línea del final', lang: 'ruby', example: '"hola\\n".chomp # "hola"' },
+
+            // HTML - adicionales
+            { cmd: '<br>', desc: 'Salto de línea', lang: 'html', example: '<p>Primera línea<br>Segunda línea</p>' },
+            { cmd: '<hr>', desc: 'Línea horizontal divisoria', lang: 'html', example: '<hr />' },
+            { cmd: '<strong>', desc: 'Texto importante (negrita semántica)', lang: 'html', example: '<p>Esto es <strong>muy importante</strong></p>' },
+            { cmd: '<em>', desc: 'Texto enfatizado (itálica semántica)', lang: 'html', example: '<p>Esto está <em>enfatizado</em></p>' },
+            { cmd: '<code>', desc: 'Código inline', lang: 'html', example: '<p>Usa <code>console.log()</code> para debugging</p>' },
+
+            // CSS - adicionales
+            { cmd: 'cursor', desc: 'Tipo de cursor al pasar por el elemento', lang: 'css', example: '.button {\n  cursor: pointer;\n}' },
+            { cmd: 'overflow', desc: 'Cómo manejar contenido que se desborda', lang: 'css', example: '.box {\n  overflow: auto;\n}' },
+            { cmd: 'white-space', desc: 'Cómo manejar espacios en blanco', lang: 'css', example: '.code {\n  white-space: pre;\n}' },
+            { cmd: 'line-height', desc: 'Altura de la línea de texto', lang: 'css', example: '.text {\n  line-height: 1.6;\n}' },
+
+            // Ruby
+            { cmd: 'each', desc: 'Itera sobre cada elemento de un array', lang: 'ruby', example: '[1, 2, 3].each { |n| puts n * 2 }' },
+            { cmd: 'map', desc: 'Transforma cada elemento del array en uno nuevo', lang: 'ruby', example: '[1, 2, 3].map { |n| n * 2 } # [2, 4, 6]' },
+            { cmd: 'select', desc: 'Filtra elementos que cumplen una condición', lang: 'ruby', example: '[1, 2, 3, 4].select { |n| n.even? } # [2, 4]' },
+            { cmd: 'reject', desc: 'Filtra elementos que NO cumplen una condición', lang: 'ruby', example: '[1, 2, 3, 4].reject { |n| n.even? } # [1, 3]' },
+            { cmd: 'reduce', desc: 'Acumula valores de un array en uno solo', lang: 'ruby', example: '[1, 2, 3].reduce(0) { |sum, n| sum + n } # 6' },
+            { cmd: 'count', desc: 'Cuenta los elementos de un array', lang: 'ruby', example: '[1, 2, 3].count # 3' },
+            { cmd: 'empty?', desc: 'Verifica si un array o string está vacío', lang: 'ruby', example: '[].empty? # true' },
+            { cmd: 'include?', desc: 'Verifica si un array contiene un elemento', lang: 'ruby', example: '[1, 2, 3].include?(2) # true' },
+            { cmd: 'first', desc: 'Devuelve el primer elemento de un array', lang: 'ruby', example: '[1, 2, 3].first # 1' },
+            { cmd: 'last', desc: 'Devuelve el último elemento de un array', lang: 'ruby', example: '[1, 2, 3].last # 3' },
+            { cmd: 'push', desc: 'Agrega un elemento al final del array (alias: <<)', lang: 'ruby', example: 'arr = [1, 2]; arr.push(3) # [1, 2, 3]' },
+            { cmd: 'pop', desc: 'Remueve y devuelve el último elemento', lang: 'ruby', example: '[1, 2, 3].pop # 3' },
+            { cmd: 'shift', desc: 'Remueve y devuelve el primer elemento', lang: 'ruby', example: '[1, 2, 3].shift # 1' },
+            { cmd: 'unshift', desc: 'Agrega elementos al inicio del array', lang: 'ruby', example: '[2, 3].unshift(1) # [1, 2, 3]' },
+            { cmd: 'reverse', desc: 'Invierte el orden del array', lang: 'ruby', example: '[1, 2, 3].reverse # [3, 2, 1]' },
+            { cmd: 'sort', desc: 'Ordena los elementos del array', lang: 'ruby', example: '[3, 1, 2].sort # [1, 2, 3]' },
+            { cmd: 'join', desc: 'Convierte un array en string separado por un delimitador', lang: 'ruby', example: '[1, 2, 3].join("-") # "1-2-3"' },
+            { cmd: 'split', desc: 'Divide un string en un array', lang: 'ruby', example: '"a-b-c".split("-") # ["a", "b", "c"]' },
+            { cmd: 'upcase', desc: 'Convierte un string a mayúsculas', lang: 'ruby', example: '"hola".upcase # "HOLA"' },
+            { cmd: 'downcase', desc: 'Convierte un string a minúsculas', lang: 'ruby', example: '"HOLA".downcase # "hola"' },
+            { cmd: 'capitalize', desc: 'Capitaliza la primera letra de un string', lang: 'ruby', example: '"hola mundo".capitalize # "Hola mundo"' },
+            { cmd: 'length', desc: 'Devuelve la longitud de un array o string', lang: 'ruby', example: '"hola".length # 4' },
+            { cmd: 'size', desc: 'Sinónimo de length', lang: 'ruby', example: '[1, 2, 3].size # 3' },
+            { cmd: 'delete', desc: 'Elimina un elemento del array', lang: 'ruby', example: '[1, 2, 3].delete(2) # [1, 3]' },
+            { cmd: 'compact', desc: 'Remueve elementos nil del array', lang: 'ruby', example: '[1, nil, 2, nil].compact # [1, 2]' },
+            { cmd: 'uniq', desc: 'Remueve duplicados del array', lang: 'ruby', example: '[1, 2, 2, 3].uniq # [1, 2, 3]' },
+            { cmd: 'flatten', desc: 'Convierte un array anidado en uno plano', lang: 'ruby', example: '[1, [2, 3], [4, [5]]].flatten # [1, 2, 3, 4, 5]' },
+
+            // HTML
+            { cmd: '<div>', desc: 'Contenedor genérico para dividir contenido', lang: 'html', example: '<div class="container">\n  Contenido aquí\n</div>' },
+            { cmd: '<span>', desc: 'Contenedor inline para pequeñas secciones', lang: 'html', example: '<p>Esto es <span class="highlight">importante</span></p>' },
+            { cmd: '<p>', desc: 'Párrafo de texto', lang: 'html', example: '<p>Este es un párrafo de ejemplo.</p>' },
+            { cmd: '<h1> a <h6>', desc: 'Encabezados de diferentes niveles', lang: 'html', example: '<h1>Título Principal</h1>\n<h2>Subtítulo</h2>' },
+            { cmd: '<a>', desc: 'Enlace hipervinculado', lang: 'html', example: '<a href="https://google.com" target="_blank">Google</a>' },
+            { cmd: '<button>', desc: 'Botón interactivo', lang: 'html', example: '<button onclick="handleClick()">Haz clic</button>' },
+            { cmd: '<input>', desc: 'Campo de entrada de datos', lang: 'html', example: '<input type="text" placeholder="Nombre..." />' },
+            { cmd: '<form>', desc: 'Formulario para enviar datos', lang: 'html', example: '<form action="/submit" method="POST">\n  <input type="text" />\n</form>' },
+            { cmd: '<label>', desc: 'Etiqueta para asociar con inputs', lang: 'html', example: '<label for="email">Correo:</label>\n<input id="email" type="email" />' },
+            { cmd: '<textarea>', desc: 'Área de texto multilinea', lang: 'html', example: '<textarea rows="5" cols="30"></textarea>' },
+            { cmd: '<select>', desc: 'Lista desplegable de opciones', lang: 'html', example: '<select>\n  <option>Opción 1</option>\n  <option>Opción 2</option>\n</select>' },
+            { cmd: '<ul>', desc: 'Lista desordenada', lang: 'html', example: '<ul>\n  <li>Elemento 1</li>\n  <li>Elemento 2</li>\n</ul>' },
+            { cmd: '<ol>', desc: 'Lista ordenada', lang: 'html', example: '<ol>\n  <li>Primero</li>\n  <li>Segundo</li>\n</ol>' },
+            { cmd: '<table>', desc: 'Tabla para datos tabulares', lang: 'html', example: '<table>\n  <tr><th>Nombre</th></tr>\n  <tr><td>Juan</td></tr>\n</table>' },
+            { cmd: '<img>', desc: 'Inserta una imagen', lang: 'html', example: '<img src="foto.jpg" alt="Mi foto" />' },
+            { cmd: '<video>', desc: 'Inserta un video', lang: 'html', example: '<video width="400" controls>\n  <source src="video.mp4" type="video/mp4" />\n</video>' },
+            { cmd: '<section>', desc: 'Sección temática del contenido', lang: 'html', example: '<section>\n  <h2>Sección importante</h2>\n</section>' },
+            { cmd: '<header>', desc: 'Encabezado de página o sección', lang: 'html', example: '<header>\n  <h1>Mi Sitio</h1>\n</header>' },
+            { cmd: '<footer>', desc: 'Pie de página o sección', lang: 'html', example: '<footer>\n  <p>© 2024 Mi Sitio</p>\n</footer>' },
+            { cmd: '<nav>', desc: 'Navegación del sitio', lang: 'html', example: '<nav>\n  <a href="/">Home</a>\n  <a href="/about">About</a>\n</nav>' },
+
+            // CSS
+            { cmd: 'display: flex', desc: 'Activa flexbox para layout flexible', lang: 'css', example: '.container {\n  display: flex;\n  gap: 10px;\n}' },
+            { cmd: 'display: grid', desc: 'Activa grid para layout en grilla', lang: 'css', example: '.grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n}' },
+            { cmd: 'display: block', desc: 'El elemento ocupa toda la anchura disponible', lang: 'css', example: '.block {\n  display: block;\n}' },
+            { cmd: 'display: inline', desc: 'El elemento solo ocupa el espacio necesario', lang: 'css', example: '.inline {\n  display: inline;\n}' },
+            { cmd: 'display: inline-block', desc: 'Híbrido entre inline y block', lang: 'css', example: '.inline-box {\n  display: inline-block;\n  width: 100px;\n}' },
+            { cmd: 'display: none', desc: 'Oculta el elemento completamente', lang: 'css', example: '.hidden {\n  display: none;\n}' },
+            { cmd: 'visibility: hidden', desc: 'Oculta el elemento pero reserva su espacio', lang: 'css', example: '.invisible {\n  visibility: hidden;\n}' },
+            { cmd: 'margin', desc: 'Espacio exterior alrededor del elemento', lang: 'css', example: '.box {\n  margin: 10px 20px;\n}' },
+            { cmd: 'padding', desc: 'Espacio interior dentro del elemento', lang: 'css', example: '.box {\n  padding: 15px;\n}' },
+            { cmd: 'border', desc: 'Borde del elemento', lang: 'css', example: '.box {\n  border: 2px solid #333;\n}' },
+            { cmd: 'border-radius', desc: 'Esquinas redondeadas', lang: 'css', example: '.rounded {\n  border-radius: 8px;\n}' },
+            { cmd: 'box-shadow', desc: 'Sombra alrededor del elemento', lang: 'css', example: '.shadow {\n  box-shadow: 0 4px 12px rgba(0,0,0,0.3);\n}' },
+            { cmd: 'background', desc: 'Color o imagen de fondo', lang: 'css', example: '.box {\n  background: #ff8c00;\n}' },
+            { cmd: 'color', desc: 'Color del texto', lang: 'css', example: '.text {\n  color: #fff;\n}' },
+            { cmd: 'font-size', desc: 'Tamaño de la fuente', lang: 'css', example: 'h1 {\n  font-size: 32px;\n}' },
+            { cmd: 'font-weight', desc: 'Grosor del texto (bold, normal)', lang: 'css', example: '.bold {\n  font-weight: 700;\n}' },
+            { cmd: 'text-align', desc: 'Alineación del texto', lang: 'css', example: '.center {\n  text-align: center;\n}' },
+            { cmd: 'text-decoration', desc: 'Decoración del texto (underline, line-through)', lang: 'css', example: '.underline {\n  text-decoration: underline;\n}' },
+            { cmd: 'position: absolute', desc: 'Posicionamiento absoluto', lang: 'css', example: '.modal {\n  position: absolute;\n  top: 50%;\n}' },
+            { cmd: 'position: relative', desc: 'Posicionamiento relativo', lang: 'css', example: '.container {\n  position: relative;\n}' },
+            { cmd: 'position: fixed', desc: 'Posicionamiento fijo en la ventana', lang: 'css', example: '.header {\n  position: fixed;\n  top: 0;\n}' },
+            { cmd: 'z-index', desc: 'Control del orden de apilamiento de elementos', lang: 'css', example: '.modal {\n  z-index: 1000;\n}' },
+            { cmd: 'width', desc: 'Ancho del elemento', lang: 'css', example: '.box {\n  width: 100%;\n}' },
+            { cmd: 'height', desc: 'Alto del elemento', lang: 'css', example: '.box {\n  height: 200px;\n}' },
+            { cmd: 'max-width', desc: 'Ancho máximo del elemento', lang: 'css', example: '.container {\n  max-width: 1200px;\n}' },
+            { cmd: 'min-width', desc: 'Ancho mínimo del elemento', lang: 'css', example: '.container {\n  min-width: 300px;\n}' },
+            { cmd: 'opacity', desc: 'Transparencia del elemento', lang: 'css', example: '.fade {\n  opacity: 0.5;\n}' },
+            { cmd: 'transform', desc: 'Transforma el elemento', lang: 'css', example: '.rotate {\n  transform: rotate(45deg) scale(1.2);\n}' },
+            { cmd: 'transition', desc: 'Transición suave entre estados', lang: 'css', example: '.btn {\n  transition: all 0.3s ease;\n}' },
+            { cmd: '@media', desc: 'Media query para responsive design', lang: 'css', example: '@media (max-width: 768px) {\n  .container { flex-direction: column; }\n}' },
+            { cmd: 'justify-content', desc: 'Alineación horizontal en flexbox', lang: 'css', example: '.flex {\n  display: flex;\n  justify-content: center;\n}' },
+            { cmd: 'align-items', desc: 'Alineación vertical en flexbox', lang: 'css', example: '.flex {\n  display: flex;\n  align-items: center;\n}' },
+            { cmd: 'flex-direction', desc: 'Dirección de flex (row, column)', lang: 'css', example: '.flex {\n  display: flex;\n  flex-direction: column;\n}' },
+            { cmd: 'gap', desc: 'Espacio entre items en flexbox/grid', lang: 'css', example: '.flex {\n  display: flex;\n  gap: 15px;\n}' },
+        ];
+
+        // Cargar datos
+        let customCommands = JSON.parse(localStorage.getItem('customCommands')) || [];
+        let allCommands = [...baseCommands, ...customCommands];
+
+        // Elementos DOM
+        const commandSearch = document.getElementById('commandSearch');
+        const languageFilter = document.getElementById('languageFilter');
+        const resultsList = document.getElementById('resultsList');
+        const resultCount = document.getElementById('resultCount');
+        const tabs = document.querySelectorAll('.tab-btn');
+
+        // Event listeners
+        commandSearch.addEventListener('input', displayResults);
+        languageFilter.addEventListener('change', displayResults);
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+                document.getElementById(tabName + '-tab').style.display = 'block';
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Función para normalizar texto (remover acentos)
+        function normalizeText(text) {
+            return text
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // Función para buscar de forma flexible
+        function matchesSearch(searchTerm, itemCmd, itemDesc) {
+            if (!searchTerm) return true;
+            
+            const normalizedSearch = normalizeText(searchTerm);
+            const normalizedCmd = normalizeText(itemCmd);
+            const normalizedDesc = normalizeText(itemDesc);
+
+            // Si el comando coincide (búsqueda parcial)
+            if (normalizedCmd.includes(normalizedSearch)) return true;
+
+            // Si alguna palabra de la descripción comienza con el término de búsqueda
+            const descWords = normalizedDesc.split(/\s+/);
+            if (descWords.some(word => word.includes(normalizedSearch))) return true;
+
+            return false;
+        }
+
+        function displayResults() {
+            const search = commandSearch.value.trim();
+            const langFilter = languageFilter.value;
+
+            let results = allCommands.filter(item => {
+                const matches = matchesSearch(search, item.cmd, item.desc);
+                const matchesLang = !langFilter || item.lang === langFilter;
+                return matches && matchesLang;
+            });
+
+            resultCount.textContent = results.length;
+            resultsList.innerHTML = '';
+
+            if (results.length === 0) {
+                resultsList.innerHTML = '<div class="no-results">No se encontraron comandos</div>';
+                return;
+            }
+
+            results.forEach((item, index) => {
+                const isCustom = customCommands.some(c => c.cmd === item.cmd && c.lang === item.lang);
+                const div = document.createElement('div');
+                div.className = 'command-item';
+                
+                // Crear header con comando y lenguaje
+                const header = document.createElement('div');
+                header.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;';
+                
+                const cmdName = document.createElement('div');
+                cmdName.className = 'command-name';
+                cmdName.textContent = item.cmd; // Usar textContent para evitar problemas con <>
+                
+                const langBadge = document.createElement('div');
+                langBadge.className = `command-lang lang-${item.lang}`;
+                langBadge.textContent = item.lang;
+                
+                header.appendChild(cmdName);
+                header.appendChild(langBadge);
+                div.appendChild(header);
+                
+                // Agregar descripción
+                const desc = document.createElement('div');
+                desc.className = 'command-desc';
+                desc.textContent = item.desc;
+                div.appendChild(desc);
+                
+                // Agregar ejemplo si existe
+                if (item.example) {
+                    const example = document.createElement('div');
+                    example.className = 'command-example';
+                    example.textContent = item.example;
+                    div.appendChild(example);
+                }
+                
+                // Agregar botón borrar si es personalizado
+                if (isCustom) {
+                    const deleteDiv = document.createElement('div');
+                    deleteDiv.style.marginTop = '10px';
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-danger delete-btn';
+                    deleteBtn.textContent = 'Borrar';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteCommand(item.cmd, item.lang);
+                    };
+                    deleteDiv.appendChild(deleteBtn);
+                    div.appendChild(deleteDiv);
+                }
+                
+                div.onclick = () => copyCommand(item.cmd, div);
+                resultsList.appendChild(div);
+            });
+        }
+
+        function addCommand() {
+            const cmd = document.getElementById('newCommand').value.trim();
+            const desc = document.getElementById('newDesc').value.trim();
+            const example = document.getElementById('newExample').value.trim();
+            const lang = document.getElementById('newLang').value;
+
+            if (!cmd || !desc) {
+                alert('Completa al menos comando y descripción');
+                return;
+            }
+
+            const newCmd = { cmd, desc, lang, example };
+            customCommands.push(newCmd);
+            localStorage.setItem('customCommands', JSON.stringify(customCommands));
+            
+            allCommands = [...baseCommands, ...customCommands];
+            
+            document.getElementById('newCommand').value = '';
+            document.getElementById('newDesc').value = '';
+            document.getElementById('newExample').value = '';
+            
+            displayResults();
+            alert('Comando agregado! 🎉');
+        }
+
+        function deleteCommand(cmd, lang) {
+            customCommands = customCommands.filter(c => !(c.cmd === cmd && c.lang === lang));
+            localStorage.setItem('customCommands', JSON.stringify(customCommands));
+            allCommands = [...baseCommands, ...customCommands];
+            displayResults();
+        }
+
+        function copyCommand(command, element) {
+            navigator.clipboard.writeText(command).then(() => {
+                // Agregar efecto visual al elemento
+                element.classList.add('copied');
+                setTimeout(() => element.classList.remove('copied'), 600);
+
+                // Mostrar toast de confirmación
+                const toast = document.createElement('div');
+                toast.className = 'copy-toast';
+                toast.textContent = `✓ "${command}" copiado`;
+                document.body.appendChild(toast);
+
+                // Remover el toast después de 2 segundos
+                setTimeout(() => {
+                    toast.style.animation = 'slideUp 0.3s ease reverse';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2000);
+            }).catch(err => {
+                console.error('Error copiando:', err);
+                alert('No se pudo copiar al portapapeles');
+            });
+        }
+
+        // Inicial
+        displayResults();
+    </script>
+</body>
+</html>
