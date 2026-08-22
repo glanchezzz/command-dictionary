@@ -666,7 +666,7 @@
                 .replace(/[\u0300-\u036f]/g, '');
         }
 
-        // Función para buscar de forma flexible
+        // Función para buscar de forma flexible (con raíces de palabras)
         function matchesSearch(searchTerm, itemCmd, itemDesc) {
             if (!searchTerm) return true;
             
@@ -677,11 +677,24 @@
             // Si el comando coincide (búsqueda parcial)
             if (normalizedCmd.includes(normalizedSearch)) return true;
 
-            // Si alguna palabra de la descripción comienza con el término de búsqueda
+            // Buscar coincidencia por raíz de palabra en la descripción
             const descWords = normalizedDesc.split(/\s+/);
-            if (descWords.some(word => word.includes(normalizedSearch))) return true;
+            const searchWords = normalizedSearch.split(/\s+/);
 
-            return false;
+            // Función para comparar si dos palabras comparten la misma raíz
+            function sameRoot(word1, word2) {
+                if (word1.includes(word2) || word2.includes(word1)) return true;
+                
+                const minLength = Math.min(word1.length, word2.length);
+                if (minLength < 4) return false;
+                
+                const prefixLength = Math.min(minLength, 5);
+                return word1.substring(0, prefixLength) === word2.substring(0, prefixLength);
+            }
+
+            return searchWords.some(searchWord => 
+                descWords.some(descWord => sameRoot(searchWord, descWord))
+            );
         }
 
         function displayResults() {
