@@ -679,15 +679,16 @@
 
             // Buscar coincidencia por raíz de palabra en la descripción
             const descWords = normalizedDesc.split(/\s+/);
-            const searchWords = normalizedSearch.split(/\s+/);
+            const searchWords = normalizedSearch.split(/\s+/).filter(w => w.length >= 3);
 
             // Función para comparar si dos palabras comparten la misma raíz
             function sameRoot(word1, word2) {
+                // Ignorar palabras muy cortas (evita falsos positivos como "a", "un", "de")
+                if (word1.length < 3 || word2.length < 3) return false;
+
                 if (word1.includes(word2) || word2.includes(word1)) return true;
                 
                 const minLength = Math.min(word1.length, word2.length);
-                if (minLength < 4) return false;
-                
                 const prefixLength = Math.min(minLength, 5);
                 return word1.substring(0, prefixLength) === word2.substring(0, prefixLength);
             }
