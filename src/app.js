@@ -1,11 +1,14 @@
 import { baseCommands } from './data.js';
-import { commandKey, canonicalCatalog, searchCommands, addCustomCommand, readCustomCommands, persistCustomCommands } from './core.js';
+import { commandKey, canonicalCatalog, searchCommands, addCustomCommand } from './core.js';
+
+import {readNotebook,persistNotebook,toggleFavorite} from './notebook.js';
 
 const base = canonicalCatalog(baseCommands);
 let storage;
 try { storage = window.localStorage; } catch { /* Reading remains usable without storage. */ }
-const loaded = readCustomCommands(storage);
+const loaded = readNotebook(storage);
 let custom = loaded.commands;
+let favorites = loaded.favorites;
 const byId = id => document.getElementById(id);
 const status = message => { byId('appStatus').textContent = message; };
 const text = (tag, className, content) => {
@@ -23,7 +26,7 @@ const button = (label, action) => {
 
 function saveCustom(next) {
   if (loaded.error) throw new Error(loaded.error);
-  try { custom = persistCustomCommands(storage, next); }
+  try { custom = persistNotebook(storage, next, favorites).commands; }
   catch { throw new Error('No se guardó el cambio. El almacenamiento está bloqueado o lleno.'); }
 }
 
@@ -37,7 +40,8 @@ async function copy(value) {
 
 function render() {
   const records = canonicalCatalog([...base, ...custom]);
-  const results = searchCommands(records, byId('commandSearch').value, byId('languageFilter').value);
+  let results = searchCommands(records, byId('commandSearch').value, byId('languageFilter').value);
+  if (byId('favoritesOnly').checked) results = results.filter(record => favorites.includes(commandKey(record)));
   byId('resultCount').textContent = results.length;
   const target = byId('resultsList');
   target.replaceChildren();
@@ -62,6 +66,23 @@ function render() {
       remove.className = 'btn-danger';
       actions.append(remove);
     }
+    const key = commandKey(record);
+    const favorite = button(favorites.includes(key) ? 'Quitar favorito' : 'Guardar favorito', () => {
+      try {
+        if (loaded.error) throw new Error(loaded.error);
+        const next = toggleFavorite(favorites, key);
+        persistNotebook(storage, custom, next);
+        favorites = next;
+        render();
+        status('Favoritos actualizados.');
+        const replacement = [...document.querySelectorAll('[data-favorite-key]')].find(node => node.dataset.favoriteKey === key);
+        (replacement || byId('favoritesOnly')).focus();
+      } catch { status(loaded.error || 'No se guardó el favorito. Revisa el almacenamiento del navegador.'); }
+    });
+    favorite.dataset.favoriteKey = key;
+    favorite.setAttribute('aria-pressed', String(favorites.includes(key)));
+    favorite.setAttribute('aria-label', `Favorito: ${record.cmd}`);
+    actions.append(favorite);
     item.append(actions);
     target.append(item);
   }
@@ -69,6 +90,7 @@ function render() {
 
 byId('commandSearch').addEventListener('input', render);
 byId('languageFilter').addEventListener('change', render);
+byId('favoritesOnly').addEventListener('change', render);
 byId('saveCommand').addEventListener('click', () => {
   try {
     const next = addCustomCommand(base, custom, { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value });
