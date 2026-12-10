@@ -1,0 +1,88 @@
+import { baseCommands } from './data.js';
+import { commandKey, canonicalCatalog, searchCommands, addCustomCommand, readCustomCommands, persistCustomCommands } from './core.js';
+
+const base = canonicalCatalog(baseCommands);
+let storage;
+try { storage = window.localStorage; } catch { /* Reading remains usable without storage. */ }
+const loaded = readCustomCommands(storage);
+let custom = loaded.commands;
+const byId = id => document.getElementById(id);
+const status = message => { byId('appStatus').textContent = message; };
+const text = (tag, className, content) => {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = content;
+  return node;
+};
+const button = (label, action) => {
+  const node = text('button', 'btn-primary', label);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+};
+
+function saveCustom(next) {
+  if (loaded.error) throw new Error(loaded.error);
+  try { custom = persistCustomCommands(storage, next); }
+  catch { throw new Error('No se guardó el cambio. El almacenamiento está bloqueado o lleno.'); }
+}
+
+async function copy(value) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(value);
+    status('Comando copiado.');
+  } catch { status('No se pudo copiar. Selecciona el comando y cópialo manualmente.'); }
+}
+
+function render() {
+  const records = canonicalCatalog([...base, ...custom]);
+  const results = searchCommands(records, byId('commandSearch').value, byId('languageFilter').value);
+  byId('resultCount').textContent = results.length;
+  const target = byId('resultsList');
+  target.replaceChildren();
+  if (!results.length) target.append(text('p', 'no-results', 'No se encontraron comandos. Prueba otra búsqueda o lenguaje.'));
+  for (const record of results) {
+    const item = text('article', 'command-item', '');
+    const heading = text('div', 'command-header', '');
+    heading.append(text('h2', 'command-name', record.cmd), text('span', `command-lang lang-${record.lang}`, record.lang));
+    item.append(heading, text('p', 'command-desc', record.desc));
+    if (record.example) item.append(text('pre', 'command-example', record.example));
+    const actions = text('div', 'command-actions', '');
+    const copyButton = button('Copiar comando', () => copy(record.cmd));
+    copyButton.setAttribute('aria-label', `Copiar comando: ${record.cmd}`);
+    actions.append(copyButton);
+    if (record.example) actions.append(button('Copiar ejemplo', () => copy(record.example)));
+    if (custom.some(entry => commandKey(entry) === commandKey(record)) && !base.some(entry => commandKey(entry) === commandKey(record))) {
+      const remove = button('Borrar personal', () => {
+        if (!window.confirm(`¿Borrar el comando personal ${record.cmd}?`)) return;
+        try { saveCustom(custom.filter(entry => commandKey(entry) !== commandKey(record))); render(); status('Comando personal borrado.'); }
+        catch (error) { status(error.message); }
+      });
+      remove.className = 'btn-danger';
+      actions.append(remove);
+    }
+    item.append(actions);
+    target.append(item);
+  }
+}
+
+byId('commandSearch').addEventListener('input', render);
+byId('languageFilter').addEventListener('change', render);
+byId('saveCommand').addEventListener('click', () => {
+  try {
+    const next = addCustomCommand(base, custom, { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value });
+    saveCustom(next);
+    for (const id of ['newCommand','newDesc','newExample']) byId(id).value = '';
+    render(); status('Comando personal guardado.');
+  } catch (error) { status(error.message); }
+});
+for (const tab of document.querySelectorAll('.tab-btn')) {
+  tab.setAttribute('aria-pressed', String(tab.classList.contains('active')));
+  tab.addEventListener('click', () => {
+    for (const panel of document.querySelectorAll('.tab-content')) panel.style.display = panel.id === `${tab.dataset.tab}-tab` ? 'block' : 'none';
+    for (const other of document.querySelectorAll('.tab-btn')) { other.classList.toggle('active', other === tab); other.setAttribute('aria-pressed', String(other === tab)); }
+  });
+}
+render();
+if (loaded.error) status(loaded.error);
