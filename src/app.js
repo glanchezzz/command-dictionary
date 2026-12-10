@@ -2,6 +2,7 @@ import { baseCommands } from './data.js';
 import { commandKey, canonicalCatalog, searchCommands, addCustomCommand } from './core.js';
 
 import {readNotebook,persistNotebook,toggleFavorite} from './notebook.js';
+import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 
 const base = canonicalCatalog(baseCommands);
 let storage;
@@ -108,3 +109,31 @@ for (const tab of document.querySelectorAll('.tab-btn')) {
 }
 render();
 if (loaded.error) status(loaded.error);
+
+byId('exportBackup').addEventListener('click', () => {
+  try {
+    if (loaded.error) throw new Error(loaded.error);
+    const content = createBackup(custom, favorites);
+    const url = URL.createObjectURL(new Blob([content], {type:'application/json;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `command-dictionary-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status('Copia descargada. Guárdala antes de cambiar de navegador o dispositivo.');
+  } catch (error) { status(error.message); }
+});
+byId('importBackup').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    if (loaded.error) throw new Error(loaded.error);
+    if (file.size > MAX_BACKUP_BYTES) throw new Error('La copia supera el límite de 1 MiB.');
+    const result = parseBackup(await file.text(), base, custom, favorites);
+    if (!window.confirm(`¿Importar ${result.added} comandos nuevos y combinar favoritos? Se omitirán ${result.skipped} duplicados. Los comandos existentes se conservan.`)) return;
+    const saved = persistNotebook(storage, result.customCommands, result.favorites);
+    custom = saved.commands;favorites = saved.favorites;
+    render();status(`Importación completada: ${result.added} comandos nuevos; ${result.skipped} duplicados omitidos.`);
+  } catch (error) { status(`No se importó ningún cambio. ${error.message}`); }
+  finally { event.target.value = ''; }
+});

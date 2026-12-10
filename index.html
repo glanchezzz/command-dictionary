@@ -400,7 +400,7 @@
             letter-spacing: 0.5px;
             font-weight: 600;
         }
-    #appStatus{font-size:14px;color:#ffcc86;line-height:1.6;margin-bottom:16px}.command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.command-actions button{flex:0 1 auto;font-size:14px}.command-item{cursor:default}.command-example{white-space:pre-wrap;overflow-wrap:anywhere}.command-name,.command-desc{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #ffd296;outline-offset:3px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.command-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}</style>
+    #appStatus{font-size:14px;color:#ffcc86;line-height:1.6;margin-bottom:16px}.command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.command-actions button{flex:0 1 auto;font-size:14px}.command-item{cursor:default}.command-example{white-space:pre-wrap;overflow-wrap:anywhere}.command-name,.command-desc{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #ffd296;outline-offset:3px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.command-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}.backup-tools{margin-top:30px;border-top:1px solid #505050;padding-top:22px}.backup-tools h2{font-size:18px;color:#ffb34c;margin-bottom:12px}.backup-tools p{font-size:14px;color:#ccc;line-height:1.6;margin-bottom:16px}.backup-tools label{margin:22px 0 10px}.backup-tools input{max-width:100%;color:#ddd;font-size:14px}.results-section{scrollbar-gutter:stable}.results-section h2{font-size:18px}</style>
 </head>
 <body>
     <div class="container">
@@ -470,6 +470,13 @@
 
                     <button id="saveCommand" class="btn-primary" style="width: 100%; margin-top: 10px;">Guardar Comando</button>
                 </div>
+                <section class="backup-tools" aria-labelledby="backup-heading">
+                    <h2 id="backup-heading">Tu cuaderno, contigo</h2>
+                    <p>La copia incluye comandos personales y favoritos. No se sincronizan entre dispositivos.</p>
+                    <button type="button" id="exportBackup" class="btn-primary">Descargar copia JSON</button>
+                    <label for="importBackup">Importar copia (máximo 1 MiB)</label>
+                    <input type="file" id="importBackup" accept=".json,application/json">
+                </section>
             </div>
 
             <div class="results-section">
