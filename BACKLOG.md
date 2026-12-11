@@ -11,6 +11,8 @@
 - [x] Export/import versioned JSON backups with validation and safe merging.
 - [x] Use dependency-free tests and a loopback-only static development server.
 
+- [x] Refresh external-tab changes without losing drafts and reject known stale writes.
+
 ## Next
 
 - [x] Edit/rename personal commands with favorite migration, cancellation and atomic deletion cleanup.

@@ -3,16 +3,17 @@ import {editPersonalCommand,deletePersonalCommand} from './personal.js';
 import { baseCommands } from './data.js';
 import { commandKey, canonicalCatalog, searchCommands, addCustomCommand } from './core.js';
 
-import {readNotebook,persistNotebook,toggleFavorite} from './notebook.js';
+import {readNotebook,persistNotebook,toggleFavorite,NOTEBOOK_KEY,NotebookConflictError} from './notebook.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 
 const base = canonicalCatalog(baseCommands);
 let storage;
 try { storage = window.localStorage; } catch { /* Reading remains usable without storage. */ }
-const loaded = readNotebook(storage);
+let loaded = readNotebook(storage);
 let custom = loaded.commands;
 let favorites = loaded.favorites;
 let editingKey = null;
+let editingSource = null;
 let currentPage = 1;
 const byId = id => document.getElementById(id);
 const status = message => { byId('appStatus').textContent = message; };
@@ -29,11 +30,29 @@ const button = (label, action) => {
   return node;
 };
 
-function saveState(commands, nextFavorites = favorites) {
+function refreshNotebook(announce = true) {
+  const next = readNotebook(storage);
+  const changed = next.snapshot !== loaded.snapshot || next.error !== loaded.error;
+  loaded = next;
+  custom = next.commands;
+  favorites = next.favorites;
+  if (changed) {
+    render();
+    if (announce) status(next.error || 'Cuaderno actualizado desde otra pestaña. Tu borrador se conserva.');
+  } else if (announce) status(next.error || 'El cuaderno ya está actualizado. Tu borrador se conserva.');
+}
+
+function saveState(commands, nextFavorites = favorites, expectedSnapshot = loaded.snapshot) {
   if (loaded.error) throw new Error(loaded.error);
-  const saved = persistNotebook(storage, commands, nextFavorites);
-  custom = saved.commands;
-  favorites = saved.favorites;
+  try {
+    const saved = persistNotebook(storage, commands, nextFavorites, expectedSnapshot);
+    loaded = {...saved, error: null};
+    custom = saved.commands;
+    favorites = saved.favorites;
+  } catch (error) {
+    if (error instanceof NotebookConflictError) refreshNotebook(false);
+    throw error;
+  }
 }
 
 function showPanel(name) {
@@ -47,6 +66,7 @@ function showPanel(name) {
 
 function finishEditing() {
   editingKey = null;
+  editingSource = null;
   for (const id of ['newCommand', 'newDesc', 'newExample']) byId(id).value = '';
   byId('saveCommand').textContent = 'Guardar comando';
   byId('cancelEdit').hidden = true;
@@ -58,6 +78,7 @@ function startEditing(record) {
   if (['newCommand', 'newDesc', 'newExample'].some(id => byId(id).value) &&
       !window.confirm('¿Reemplazar el borrador actual por este comando?')) return;
   editingKey = commandKey(record);
+  editingSource = JSON.stringify(record);
   byId('newCommand').value = record.cmd;
   byId('newDesc').value = record.desc;
   byId('newExample').value = record.example;
@@ -106,10 +127,11 @@ function render() {
       edit.setAttribute('aria-label', `Editar comando personal: ${record.cmd}`);
       actions.append(edit);
       const remove = button('Borrar personal', () => {
+        const deleteSnapshot = loaded.snapshot;
         if (!window.confirm(`¿Borrar el comando personal ${record.cmd}?`)) return;
         try {
           const next = deletePersonalCommand(base, custom, favorites, commandKey(record));
-          saveState(next.commands, next.favorites);
+          saveState(next.commands, next.favorites, deleteSnapshot);
           if (editingKey === commandKey(record)) finishEditing();
           render(); byId('commandSearch').focus(); status('Comando personal y su favorito borrados.');
         }
@@ -128,7 +150,7 @@ function render() {
         status('Favoritos actualizados.');
         const replacement = [...document.querySelectorAll('[data-favorite-key]')].find(node => node.dataset.favoriteKey === key);
         (replacement || byId('favoritesOnly')).focus();
-      } catch { status(loaded.error || 'No se guardó el favorito. Revisa el almacenamiento del navegador.'); }
+      } catch (error) { status(error.message || 'No se guardó el favorito. Revisa el almacenamiento del navegador.'); }
     });
     favorite.dataset.favoriteKey = key;
     favorite.setAttribute('aria-pressed', String(favorites.includes(key)));
@@ -155,6 +177,9 @@ byId('saveCommand').addEventListener('click', () => {
   try {
     const input = { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value };
     const wasEditing = editingKey !== null;
+    if (wasEditing && JSON.stringify(custom.find(record => commandKey(record) === editingKey)) !== editingSource) {
+      throw new Error('El comando original cambió o se borró en otra pestaña. Tu borrador se conserva; copia lo necesario y cancela para volver a editar la versión actual.');
+    }
     const next = wasEditing ? editPersonalCommand(base, custom, favorites, editingKey, input)
       : {commands: addCustomCommand(base, custom, input), favorites};
     saveState(next.commands, next.favorites);
@@ -191,10 +216,18 @@ byId('importBackup').addEventListener('change', async event => {
   try {
     if (loaded.error) throw new Error(loaded.error);
     if (file.size > MAX_BACKUP_BYTES) throw new Error('La copia supera el límite de 1 MiB.');
-    const result = parseBackup(await file.text(), base, custom, favorites);
+    const content = await file.text();
+    const importSnapshot = loaded.snapshot;
+    const result = parseBackup(content, base, custom, favorites);
     if (!window.confirm(`¿Importar ${result.added} comandos nuevos y combinar favoritos? Se omitirán ${result.skipped} duplicados. Los comandos existentes se conservan.`)) return;
-    saveState(result.customCommands, result.favorites);
+    saveState(result.customCommands, result.favorites, importSnapshot);
     render();status(`Importación completada: ${result.added} comandos nuevos; ${result.skipped} duplicados omitidos.`);
   } catch (error) { status(`No se importó ningún cambio. ${error.message}`); }
   finally { event.target.value = ''; }
+});
+byId('refreshNotebook').addEventListener('click', () => refreshNotebook());
+window.addEventListener('storage', event => {
+  if (event.storageArea === storage && (event.key === null || event.key === NOTEBOOK_KEY || event.key === 'customCommands')) {
+    refreshNotebook();
+  }
 });

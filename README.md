@@ -29,12 +29,14 @@ The server binds to loopback only and serves the app's HTML/modules, not Git met
 
 This is a browser-local notebook, not an account service. Storage is specific to the browser and origin (scheme, hostname and port). Keep the same localhost address when returning; changing computers, browsers or ports does not transfer data automatically. Export a backup before changing or clearing browser data.
 
-Legacy `customCommands` arrays are read without overwriting the original key. New changes use one versioned `commandDictionaryState` value so commands and favorites are committed atomically. Corrupt or inaccessible storage blocks mutations and leaves source data untouched; search and copy of built-in commands remain available. Clipboard access may be denied; the app reports failure and leaves text selectable.
+Legacy `customCommands` arrays are read without overwriting the original key. New changes use one versioned `commandDictionaryState` value so commands and favorites are committed atomically. Corrupt or inaccessible storage blocks mutations and leaves source data untouched; search and copy of built-in commands remain available. Changes from another tab refresh results without clearing your draft. A pre-write snapshot check rejects known stale data (including changes to legacy storage before migration); retry only after reviewing the refreshed notebook. An edited command that changed or disappeared in another tab cannot be overwritten by an old draft. Use **Recargar datos locales** to re-read repaired or externally changed storage. This is optimistic conflict detection, not a lock: localStorage cannot atomically compare and write, so avoid editing simultaneously in multiple tabs. Corrupt external data blocks further writes.
+
+Clipboard access may be denied; the app reports failure and leaves text selectable.
 
 Backups accept at most 1 MiB and 1000 personal commands. Imports validate the whole file before persisting, merge without overwriting existing entries, ignore unknown imported favorite IDs, and render strings as text. Import is not a way to execute commands. Backups can include private personal snippets; keep downloaded files private. No data is sent to an API.
 
 ## Verification and scope
 
-Dependency-free Node tests cover catalog preservation, literal/normalized search, invalid data, storage failures, atomic favorites, backup merge safety and limits, and static-server boundaries. No Ruby, Le Wagon, global Git, or system settings are changed.
+Dependency-free Node tests cover catalog preservation, literal/normalized search, invalid data, storage failures, atomic favorites, edit/rename favorite migration, pagination boundaries, stale-tab write rejection, backup merge safety and limits, and static-server boundaries. No Ruby, Le Wagon, global Git, or system settings are changed.
 
 The static page can be hosted separately, but publication/account configuration is not included here. See BACKLOG.md for remaining improvements. Local data is not synced to GitHub.
