@@ -15,7 +15,7 @@
 
 - [x] Edit/rename personal commands with favorite migration, cancellation and atomic deletion cleanup.
 - Add user tags or named collections without disturbing the built-in catalog.
-- Improve keyboard navigation and result pagination for larger notebooks.
+- [x] Paginate large notebooks, announce ranges, add a skip link and restore navigation focus.
 - Add browser-level regression coverage for the complete search/save/import flow.
 - Add a presentable demo walkthrough and finalize local-release documentation.
 

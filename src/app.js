@@ -1,3 +1,4 @@
+import {paginate} from './pagination.js';
 import {editPersonalCommand,deletePersonalCommand} from './personal.js';
 import { baseCommands } from './data.js';
 import { commandKey, canonicalCatalog, searchCommands, addCustomCommand } from './core.js';
@@ -12,6 +13,7 @@ const loaded = readNotebook(storage);
 let custom = loaded.commands;
 let favorites = loaded.favorites;
 let editingKey = null;
+let currentPage = 1;
 const byId = id => document.getElementById(id);
 const status = message => { byId('appStatus').textContent = message; };
 const text = (tag, className, content) => {
@@ -79,11 +81,16 @@ function render() {
   const records = canonicalCatalog([...base, ...custom]);
   let results = searchCommands(records, byId('commandSearch').value, byId('languageFilter').value);
   if (byId('favoritesOnly').checked) results = results.filter(record => favorites.includes(commandKey(record)));
-  byId('resultCount').textContent = results.length;
+  const page = paginate(results, currentPage);
+  currentPage = page.page;
+  byId('resultCount').textContent = page.total;
+  byId('pageSummary').textContent = `${page.from}–${page.to} de ${page.total} comandos · Página ${page.page} de ${page.pages}`;
+  byId('previousPage').disabled = !page.hasPrevious;
+  byId('nextPage').disabled = !page.hasNext;
   const target = byId('resultsList');
   target.replaceChildren();
   if (!results.length) target.append(text('p', 'no-results', 'No se encontraron comandos. Prueba otra búsqueda o lenguaje.'));
-  for (const record of results) {
+  for (const record of page.items) {
     const item = text('article', 'command-item', '');
     const heading = text('div', 'command-header', '');
     heading.append(text('h2', 'command-name', record.cmd), text('span', `command-lang lang-${record.lang}`, record.lang));
@@ -132,9 +139,18 @@ function render() {
   }
 }
 
-byId('commandSearch').addEventListener('input', render);
-byId('languageFilter').addEventListener('change', render);
-byId('favoritesOnly').addEventListener('change', render);
+function resetResults() { currentPage = 1; render(); }
+byId('commandSearch').addEventListener('input', resetResults);
+byId('languageFilter').addEventListener('change', resetResults);
+byId('favoritesOnly').addEventListener('change', resetResults);
+function turnPage(delta) {
+  currentPage += delta;
+  render();
+  byId('resultsHeading').focus();
+  byId('resultsHeading').scrollIntoView({block:'nearest'});
+}
+byId('previousPage').addEventListener('click', () => turnPage(-1));
+byId('nextPage').addEventListener('click', () => turnPage(1));
 byId('saveCommand').addEventListener('click', () => {
   try {
     const input = { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value };
