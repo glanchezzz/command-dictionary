@@ -18,7 +18,8 @@ The server binds to loopback only and serves the app's HTML/modules, not Git met
 
 - Search command names, descriptions and examples with accent-insensitive, multi-term matching and language filtering.
 - Copy commands or examples through native buttons. Snippets are text and are never executed by the app.
-- Add validated personal commands; duplicate command/language identities are rejected.
+- Add and edit validated personal commands; duplicate command/language identities are rejected. Rename or change language without losing favorites. Canceling keeps stored data unchanged; failed saves retain the draft.
+- Delete personal commands and their favorite together; the built-in catalog is read-only.
 - Save favorites and combine favorites-only with search and language filters.
 - Download a versioned JSON backup of personal commands and favorites.
 - Import a validated backup or legacy command array. Preview counts before confirming; existing identities win over duplicates.

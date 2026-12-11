@@ -1,3 +1,4 @@
+import {editPersonalCommand,deletePersonalCommand} from './personal.js';
 import { baseCommands } from './data.js';
 import { commandKey, canonicalCatalog, searchCommands, addCustomCommand } from './core.js';
 
@@ -10,6 +11,7 @@ try { storage = window.localStorage; } catch { /* Reading remains usable without
 const loaded = readNotebook(storage);
 let custom = loaded.commands;
 let favorites = loaded.favorites;
+let editingKey = null;
 const byId = id => document.getElementById(id);
 const status = message => { byId('appStatus').textContent = message; };
 const text = (tag, className, content) => {
@@ -25,10 +27,44 @@ const button = (label, action) => {
   return node;
 };
 
-function saveCustom(next) {
+function saveState(commands, nextFavorites = favorites) {
   if (loaded.error) throw new Error(loaded.error);
-  try { custom = persistNotebook(storage, next, favorites).commands; }
-  catch { throw new Error('No se guardó el cambio. El almacenamiento está bloqueado o lleno.'); }
+  const saved = persistNotebook(storage, commands, nextFavorites);
+  custom = saved.commands;
+  favorites = saved.favorites;
+}
+
+function showPanel(name) {
+  for (const panel of document.querySelectorAll('.tab-content')) panel.style.display = panel.id === `${name}-tab` ? 'block' : 'none';
+  for (const tab of document.querySelectorAll('.tab-btn')) {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function finishEditing() {
+  editingKey = null;
+  for (const id of ['newCommand', 'newDesc', 'newExample']) byId(id).value = '';
+  byId('saveCommand').textContent = 'Guardar comando';
+  byId('cancelEdit').hidden = true;
+  byId('editHint').textContent = 'Agrega un comando personal. El catálogo integrado se conserva.';
+}
+
+function startEditing(record) {
+  // Do not discard an unfinished draft when switching to another result.
+  if (['newCommand', 'newDesc', 'newExample'].some(id => byId(id).value) &&
+      !window.confirm('¿Reemplazar el borrador actual por este comando?')) return;
+  editingKey = commandKey(record);
+  byId('newCommand').value = record.cmd;
+  byId('newDesc').value = record.desc;
+  byId('newExample').value = record.example;
+  byId('newLang').value = record.lang;
+  byId('saveCommand').textContent = 'Guardar cambios';
+  byId('cancelEdit').hidden = false;
+  byId('editHint').textContent = 'Editando un comando personal. Sus favoritos se conservan al renombrarlo.';
+  showPanel('add');
+  byId('newCommand').focus();
 }
 
 async function copy(value) {
@@ -59,9 +95,17 @@ function render() {
     actions.append(copyButton);
     if (record.example) actions.append(button('Copiar ejemplo', () => copy(record.example)));
     if (custom.some(entry => commandKey(entry) === commandKey(record)) && !base.some(entry => commandKey(entry) === commandKey(record))) {
+      const edit = button('Editar personal', () => startEditing(record));
+      edit.setAttribute('aria-label', `Editar comando personal: ${record.cmd}`);
+      actions.append(edit);
       const remove = button('Borrar personal', () => {
         if (!window.confirm(`¿Borrar el comando personal ${record.cmd}?`)) return;
-        try { saveCustom(custom.filter(entry => commandKey(entry) !== commandKey(record))); render(); status('Comando personal borrado.'); }
+        try {
+          const next = deletePersonalCommand(base, custom, favorites, commandKey(record));
+          saveState(next.commands, next.favorites);
+          if (editingKey === commandKey(record)) finishEditing();
+          render(); byId('commandSearch').focus(); status('Comando personal y su favorito borrados.');
+        }
         catch (error) { status(error.message); }
       });
       remove.className = 'btn-danger';
@@ -72,8 +116,7 @@ function render() {
       try {
         if (loaded.error) throw new Error(loaded.error);
         const next = toggleFavorite(favorites, key);
-        persistNotebook(storage, custom, next);
-        favorites = next;
+        saveState(custom, next);
         render();
         status('Favoritos actualizados.');
         const replacement = [...document.querySelectorAll('[data-favorite-key]')].find(node => node.dataset.favoriteKey === key);
@@ -94,19 +137,22 @@ byId('languageFilter').addEventListener('change', render);
 byId('favoritesOnly').addEventListener('change', render);
 byId('saveCommand').addEventListener('click', () => {
   try {
-    const next = addCustomCommand(base, custom, { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value });
-    saveCustom(next);
-    for (const id of ['newCommand','newDesc','newExample']) byId(id).value = '';
-    render(); status('Comando personal guardado.');
+    const input = { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value };
+    const wasEditing = editingKey !== null;
+    const next = wasEditing ? editPersonalCommand(base, custom, favorites, editingKey, input)
+      : {commands: addCustomCommand(base, custom, input), favorites};
+    saveState(next.commands, next.favorites);
+    finishEditing();
+    render(); status(wasEditing ? 'Comando personal actualizado.' : 'Comando personal guardado.');
   } catch (error) { status(error.message); }
 });
+byId('cancelEdit').addEventListener('click', () => {
+  finishEditing(); byId('newCommand').focus(); status('Edición cancelada. No se guardó ningún cambio.');
+});
 for (const tab of document.querySelectorAll('.tab-btn')) {
-  tab.setAttribute('aria-pressed', String(tab.classList.contains('active')));
-  tab.addEventListener('click', () => {
-    for (const panel of document.querySelectorAll('.tab-content')) panel.style.display = panel.id === `${tab.dataset.tab}-tab` ? 'block' : 'none';
-    for (const other of document.querySelectorAll('.tab-btn')) { other.classList.toggle('active', other === tab); other.setAttribute('aria-pressed', String(other === tab)); }
-  });
+  tab.addEventListener('click', () => showPanel(tab.dataset.tab));
 }
+showPanel('search');
 render();
 if (loaded.error) status(loaded.error);
 
@@ -131,8 +177,7 @@ byId('importBackup').addEventListener('change', async event => {
     if (file.size > MAX_BACKUP_BYTES) throw new Error('La copia supera el límite de 1 MiB.');
     const result = parseBackup(await file.text(), base, custom, favorites);
     if (!window.confirm(`¿Importar ${result.added} comandos nuevos y combinar favoritos? Se omitirán ${result.skipped} duplicados. Los comandos existentes se conservan.`)) return;
-    const saved = persistNotebook(storage, result.customCommands, result.favorites);
-    custom = saved.commands;favorites = saved.favorites;
+    saveState(result.customCommands, result.favorites);
     render();status(`Importación completada: ${result.added} comandos nuevos; ${result.skipped} duplicados omitidos.`);
   } catch (error) { status(`No se importó ningún cambio. ${error.message}`); }
   finally { event.target.value = ''; }

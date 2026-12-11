@@ -13,7 +13,7 @@
 
 ## Next
 
-- Edit personal commands while retaining identity/favorites safely.
+- [x] Edit/rename personal commands with favorite migration, cancellation and atomic deletion cleanup.
 - Add user tags or named collections without disturbing the built-in catalog.
 - Improve keyboard navigation and result pagination for larger notebooks.
 - Add browser-level regression coverage for the complete search/save/import flow.
