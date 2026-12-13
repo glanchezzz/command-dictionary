@@ -110,3 +110,14 @@ test("export validates favorite types and output size", () => {
   // oversized command fields that the core validator would reject first.
   assert.throws(() => createBackup([], Array.from({ length: 1200 }, (_, index) => `${index}:${"x".repeat(900)}`)), /1 MiB/);
 });
+
+test('backup limits agree with notebook storage before import is confirmed', () => {
+  for (const favorites of [Array.from({length:2001}, (_,i)=>`bash:${i}`), ['x'.repeat(2101)]]) {
+    assert.throws(()=>parseBackup(backup([], favorites), [], [], []), /Favoritos inválidos/);
+    assert.throws(()=>createBackup([], favorites), /Favoritos inválidos/);
+  }
+  const current = Array.from({length:2000}, (_,i)=>`kept:${i}`);
+  const novel = command('demo-new');
+  assert.throws(()=>parseBackup(backup([novel], [commandKey(novel)]), [], [], current), /Favoritos inválidos/);
+  assert.equal(current.length,2000);
+});

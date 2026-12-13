@@ -33,7 +33,7 @@ Legacy `customCommands` arrays are read without overwriting the original key. Ne
 
 Clipboard access may be denied; the app reports failure and leaves text selectable.
 
-Backups accept at most 1 MiB and 1000 personal commands. Imports validate the whole file before persisting, merge without overwriting existing entries, ignore unknown imported favorite IDs, and render strings as text. Import is not a way to execute commands. Backups can include private personal snippets; keep downloaded files private. No data is sent to an API.
+Backups accept at most 1 MiB, 1000 personal commands and 2000 favorite IDs (up to 2100 characters each). The merged result must satisfy the same limits before confirmation; backup and storage validation use the same rules. Imports validate the whole file before persisting, merge without overwriting existing entries, ignore unknown imported favorite IDs, and render strings as text. Import is not a way to execute commands. Backups can include private personal snippets; keep downloaded files private. No data is sent to an API.
 
 ## Verification and scope
 

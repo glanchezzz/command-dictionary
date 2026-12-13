@@ -56,3 +56,12 @@ export function persistCustomCommands(storage, commands) {
   storage.setItem('customCommands', JSON.stringify(valid));
   return valid;
 }
+
+export const MAX_FAVORITES = 2000;
+export const MAX_FAVORITE_KEY_LENGTH = 2100;
+export function validateFavorites(value) {
+  if (!Array.isArray(value) || value.length > MAX_FAVORITES || value.some(key => typeof key !== 'string' || key.length > MAX_FAVORITE_KEY_LENGTH)) {
+    throw new Error('Favoritos inválidos: máximo 2000 identificadores de hasta 2100 caracteres.');
+  }
+  return [...new Set(value)];
+}

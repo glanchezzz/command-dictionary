@@ -1,4 +1,4 @@
-import { commandKey, validateCommands } from "./core.js";
+import { commandKey, validateCommands, validateFavorites } from "./core.js";
 
 export const MAX_BACKUP_BYTES = 1024 * 1024;
 export const MAX_CUSTOM_COMMANDS = 1000;
@@ -7,13 +7,6 @@ function assertCommandLimit(commands) {
   if (!Array.isArray(commands) || commands.length > MAX_CUSTOM_COMMANDS) {
     throw new Error("La copia debe contener como máximo 1000 comandos personalizados.");
   }
-}
-
-function validateFavorites(favorites) {
-  if (!Array.isArray(favorites) || favorites.some((id) => typeof id !== "string")) {
-    throw new Error("Los favoritos deben ser una lista de identificadores de texto.");
-  }
-  return [...new Set(favorites)];
 }
 
 function assertSize(text) {
@@ -79,9 +72,9 @@ export function parseBackup(text, baseCatalog, currentCustom, currentFavorites) 
   }
   assertCommandLimit(customCommands);
 
-  const favorites = [...new Set([
+  const favorites = validateFavorites([
     ...existingFavorites,
     ...importedFavorites.filter((id) => knownIds.has(id)),
-  ])];
+  ]);
   return { customCommands, favorites, added, skipped };
 }

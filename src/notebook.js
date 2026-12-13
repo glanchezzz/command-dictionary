@@ -1,4 +1,4 @@
-import { validateCommands, readCustomCommands } from './core.js';
+import { validateCommands, readCustomCommands, validateFavorites } from './core.js';
 export const NOTEBOOK_KEY = 'commandDictionaryState';
 
 export class NotebookConflictError extends Error {
@@ -6,13 +6,6 @@ export class NotebookConflictError extends Error {
     super('El cuaderno cambió en otra pestaña. Revisa los datos actualizados antes de volver a guardar; tu borrador se conserva.');
     this.name = 'NotebookConflictError';
   }
-}
-
-function validateFavorites(value) {
-  if (!Array.isArray(value) || value.length > 2000 || value.some(key => typeof key !== 'string' || key.length > 2100)) {
-    throw new Error('Favoritos inválidos.');
-  }
-  return [...new Set(value)];
 }
 
 function capture(storage) {
