@@ -20,6 +20,7 @@ The server binds to loopback only and serves the app's HTML/modules, not Git met
 - Browse 20 results per page with accurate ranges, keyboard-operable controls and a skip link. Filters return to page one; page navigation focuses the results heading.
 - Copy commands or examples through native buttons. Snippets are text and are never executed by the app.
 - Add and edit validated personal commands; duplicate command/language identities are rejected. Rename or change language without losing favorites. Canceling keeps stored data unchanged; failed saves retain the draft.
+- Write multiline examples in a resizable code field. Enter adds a newline there; the native form supports keyboard submission from single-line fields and marks required fields.
 - Delete personal commands and their favorite together; the built-in catalog is read-only.
 - Save favorites and combine favorites-only with search and language filters.
 - Download a versioned JSON backup of personal commands and favorites.

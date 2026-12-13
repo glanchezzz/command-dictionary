@@ -173,7 +173,8 @@ function turnPage(delta) {
 }
 byId('previousPage').addEventListener('click', () => turnPage(-1));
 byId('nextPage').addEventListener('click', () => turnPage(1));
-byId('saveCommand').addEventListener('click', () => {
+byId('add-tab').addEventListener('submit', event => {
+  event.preventDefault();
   try {
     const input = { cmd: byId('newCommand').value, desc: byId('newDesc').value, example: byId('newExample').value, lang: byId('newLang').value };
     const wasEditing = editingKey !== null;

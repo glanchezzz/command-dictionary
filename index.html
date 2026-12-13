@@ -400,7 +400,7 @@
             letter-spacing: 0.5px;
             font-weight: 600;
         }
-    #appStatus{font-size:14px;color:#ffcc86;line-height:1.6;margin-bottom:16px}.command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.command-actions button{flex:0 1 auto;font-size:14px}.command-item{cursor:default}.command-example{white-space:pre-wrap;overflow-wrap:anywhere}.command-name,.command-desc{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #ffd296;outline-offset:3px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.command-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}.backup-tools{margin-top:30px;border-top:1px solid #505050;padding-top:22px}.backup-tools h2{font-size:18px;color:#ffb34c;margin-bottom:12px}.backup-tools p{font-size:14px;color:#ccc;line-height:1.6;margin-bottom:16px}.backup-tools label{margin:22px 0 10px}.backup-tools input{max-width:100%;color:#ddd;font-size:14px}.results-section{scrollbar-gutter:stable}.results-section h2{font-size:18px}.form-hint{color:#ccc;line-height:1.6;margin-bottom:20px}#cancelEdit{margin-top:12px}.pagination{display:flex;gap:12px;margin-top:20px}.pagination button:disabled{opacity:.45;cursor:default;transform:none}#pageSummary{color:#ccc;margin:12px 0;font-size:14px;line-height:1.6}#resultsHeading:focus{outline:3px solid #ffd296;outline-offset:4px}.skip-link{position:absolute;left:20px;top:0;transform:translateY(-200%);background:#ff8c00;color:#111;padding:14px;z-index:10}.skip-link:focus{transform:translateY(0)}.command-actions .btn-primary,.backup-tools .btn-primary,#saveCommand{color:#17110a}.tab-btn{color:#b8b8b8}.no-results{color:#bbb}#refreshNotebook{display:block;margin-bottom:14px}</style>
+    #appStatus{font-size:14px;color:#ffcc86;line-height:1.6;margin-bottom:16px}.command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.command-actions button{flex:0 1 auto;font-size:14px}.command-item{cursor:default}.command-example{white-space:pre-wrap;overflow-wrap:anywhere}.command-name,.command-desc{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #ffd296;outline-offset:3px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.command-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}.backup-tools{margin-top:30px;border-top:1px solid #505050;padding-top:22px}.backup-tools h2{font-size:18px;color:#ffb34c;margin-bottom:12px}.backup-tools p{font-size:14px;color:#ccc;line-height:1.6;margin-bottom:16px}.backup-tools label{margin:22px 0 10px}.backup-tools input{max-width:100%;color:#ddd;font-size:14px}.results-section{scrollbar-gutter:stable}.results-section h2{font-size:18px}.form-hint{color:#ccc;line-height:1.6;margin-bottom:20px}#cancelEdit{margin-top:12px}.pagination{display:flex;gap:12px;margin-top:20px}.pagination button:disabled{opacity:.45;cursor:default;transform:none}#pageSummary{color:#ccc;margin:12px 0;font-size:14px;line-height:1.6}#resultsHeading:focus{outline:3px solid #ffd296;outline-offset:4px}.skip-link{position:absolute;left:20px;top:0;transform:translateY(-200%);background:#ff8c00;color:#111;padding:14px;z-index:10}.skip-link:focus{transform:translateY(0)}.command-actions .btn-primary,.backup-tools .btn-primary,#saveCommand{color:#17110a}.tab-btn{color:#b8b8b8}.no-results{color:#bbb}#refreshNotebook{display:block;margin-bottom:14px}textarea{width:100%;padding:12px;border:2px solid #404040;border-radius:6px;background:#1a1a1a;color:#fff;font:14px/1.6 monospace;resize:vertical;min-height:140px}textarea:focus{outline:2px solid #ffd296;outline-offset:2px}#exampleHint{font-size:13px;margin-top:8px}#add-tab button{width:100%}</style>
 </head>
 <body>
     <a class="skip-link" href="#resultsHeading">Saltar a los resultados</a>
@@ -442,21 +442,22 @@
                 </div>
 
                 <!-- Tab Agregar -->
-                <div id="add-tab" class="tab-content" style="display: none;">
+                <form id="add-tab" class="tab-content" style="display: none;" aria-describedby="editHint">
                     <p id="editHint" class="form-hint">Agrega un comando personal. El catálogo integrado se conserva.</p>
                     <div class="form-group">
                         <label for="newCommand">Comando</label>
-                        <input type="text" maxlength="2000" id="newCommand" placeholder="ej: display: flex">
+                        <input type="text" required maxlength="2000" id="newCommand" placeholder="ej: display: flex">
                     </div>
 
                     <div class="form-group">
                         <label for="newDesc">Descripción</label>
-                        <input type="text" maxlength="4000" id="newDesc" placeholder="¿Qué hace este comando?">
+                        <input type="text" required maxlength="4000" id="newDesc" placeholder="¿Qué hace este comando?">
                     </div>
 
                     <div class="form-group">
                         <label for="newExample">Ejemplo</label>
-                        <input type="text" maxlength="10000" id="newExample" placeholder="ej: .box { display: flex; }">
+                        <textarea maxlength="10000" id="newExample" rows="6" spellcheck="false" aria-describedby="exampleHint" placeholder="ej: .box { display: flex; }"></textarea>
+                        <p id="exampleHint" class="form-hint">Escribe varias líneas. Enter agrega una línea; el ejemplo se guarda como texto y nunca se ejecuta.</p>
                     </div>
 
                     <div class="form-group">
@@ -470,9 +471,9 @@
                         </select>
                     </div>
 
-                    <button id="saveCommand" class="btn-primary" style="width: 100%; margin-top: 10px;">Guardar Comando</button>
+                    <button type="submit" id="saveCommand" class="btn-primary" style="width: 100%; margin-top: 10px;">Guardar Comando</button>
                     <button type="button" id="cancelEdit" class="btn-secondary" hidden>Cancelar edición</button>
-                </div>
+                </form>
                 <section class="backup-tools" aria-labelledby="backup-heading">
                     <h2 id="backup-heading">Tu cuaderno, contigo</h2>
                     <p>La copia incluye comandos personales y favoritos. No se sincronizan entre dispositivos.</p>
