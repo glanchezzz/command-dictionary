@@ -40,4 +40,6 @@ Backups accept at most 1 MiB, 1000 personal commands and 2000 favorite IDs (up t
 
 Dependency-free Node tests cover catalog preservation, literal/normalized search, invalid data, storage failures, atomic favorites, edit/rename favorite migration, pagination boundaries, stale-tab write rejection, backup merge safety and limits, and static-server boundaries. No Ruby, Le Wagon, global Git, or system settings are changed.
 
-The static page can be hosted separately, but publication/account configuration is not included here. See BACKLOG.md for remaining improvements. Local data is not synced to GitHub.
+Use the [demo walkthrough](docs/WALKTHROUGH.md) and fictional [JSON backup](docs/demo-backup.json) for a repeatable portfolio demonstration. Lifecycle tests verify the complete data workflow without changing browser storage.
+
+The core local implementation is complete. Browser visual/end-to-end verification remains deferred after the preview was stopped; no such verification is claimed. The static page can be hosted separately, but publication/account configuration is not included here. See BACKLOG.md for deferred optional improvements. Local data is not synced to GitHub.

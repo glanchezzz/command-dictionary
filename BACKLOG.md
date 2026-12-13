@@ -1,26 +1,25 @@
 # Command notebook backlog
 
-## Delivered
+## Delivered local scope
 
-- [x] Preserve the original Spanish catalog and visual identity.
-- [x] Search names, descriptions and examples; combine multi-term search with language filters.
-- [x] Validate personal commands and avoid duplicate identities.
-- [x] Handle corrupt, blocked or full browser storage without silent data loss.
-- [x] Save favorites and filter them with search.
-- [x] Atomically persist the notebook while retaining legacy source storage.
-- [x] Export/import versioned JSON backups with validation and safe merging.
-- [x] Use dependency-free tests and a loopback-only static development server.
-
+- [x] Preserve the original Spanish catalog and dark/orange identity.
+- [x] Multi-term, accent-insensitive search across names, descriptions and examples, with language and favorite filters.
+- [x] Validated add/edit/rename/delete of personal commands, duplicate protection, favorite migration and deletion cleanup.
+- [x] Multiline example editor, keyboard form submission, draft cancellation and retained drafts on failed saves.
+- [x] Atomic local persistence, lazy legacy migration, safe handling of blocked/corrupt/full storage.
 - [x] Refresh external-tab changes without losing drafts and reject known stale writes.
+- [x] Versioned JSON backup/merge with common storage limits and no command execution.
+- [x] Accessible pagination, announced ranges, skip link and navigation focus.
+- [x] Fictional demo backup, walkthrough and automated full data-lifecycle checks.
+- [x] Dependency-free tests and loopback-only local development server.
 
-## Next
+## Explicitly deferred
 
-- [x] Edit/rename personal commands with favorite migration, cancellation and atomic deletion cleanup.
-- Add user tags or named collections without disturbing the built-in catalog.
-- [x] Paginate large notebooks, announce ranges, add a skip link and restore navigation focus.
-- Add browser-level regression coverage for the complete search/save/import flow.
-- Add a presentable demo walkthrough and finalize local-release documentation.
+- Browser visual verification and browser-level regression coverage: preview was stopped by the user. Data tests and static wiring checks do not replace this.
+- Optional tags/named collections. These are not needed to complete the agreed local notebook scope.
+- Public hosting/account configuration, authentication and cloud sync.
+- Atomic simultaneous-writer coordination across tabs; use one editing tab. The current pre-write guard detects known stale snapshots.
 
 ## Boundaries
 
-One local notebook; no accounts, cloud sync or command execution. Do not install global tools, change Ruby/Le Wagon settings, manufacture commits, or backdate work. Preserve useful existing content and keep tests with the behavior they validate.
+One local notebook; no accounts, cloud sync or command execution. Preserve Ruby/Le Wagon and all global configuration. Keep future work on E:, retain meaningful tests, and never manufacture commits or backdate work.

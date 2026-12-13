@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "customCommands": [
+    {
+      "cmd": "demoResumenPostulaciones()",
+      "desc": "Ejemplo ficticio: resume postulaciones de un cuaderno de práctica. Los nombres y cantidades son inventados.",
+      "lang": "js",
+      "example": "const postulacionesDemo = [\n  { empresa: 'Empresa Nube de Papel', estado: 'enviada' },\n  { empresa: 'Estudio Cometa de Cartón', estado: 'entrevista' }\n];\nconsole.table(postulacionesDemo);"
+    },
+    {
+      "cmd": "demo_resumen_entrevistas",
+      "desc": "Ejemplo ficticio: selecciona entrevistas de una lista de práctica, sin consultar servicios externos.",
+      "lang": "ruby",
+      "example": "postulaciones_demo = [\n  { empresa: 'Estudio Cometa de Cartón', estado: :entrevista },\n  { empresa: 'Taller Faro Imaginario', estado: :guardada }\n]\nentrevistas_demo = postulaciones_demo.select { |item| item[:estado] == :entrevista }\nputs entrevistas_demo.map { |item| item[:empresa] }"
+    },
+    {
+      "cmd": "demo_listar_siguientes_pasos",
+      "desc": "Ejemplo ficticio: muestra pasos de práctica en la terminal. El diccionario guarda el texto y nunca lo ejecuta.",
+      "lang": "bash",
+      "example": "pasos_demo=(\n  'Revisar una descripción ficticia de empleo'\n  'Preparar preguntas para una entrevista de práctica'\n  'Guardar una copia del cuaderno de ejemplo'\n)\nprintf '%s\\n' \"${pasos_demo[@]}\""
+    }
+  ],
+  "favorites": [
+    "js:demoResumenPostulaciones()",
+    "ruby:demo_resumen_entrevistas",
+    "js:addEventListener"
+  ]
+}
